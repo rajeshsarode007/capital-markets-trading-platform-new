@@ -1,0 +1,77 @@
+pipeline {
+  agent { label 'docker-aws-java17' }
+
+  environment {
+    AWS_DEFAULT_REGION = 'ap-south-1'
+    ECR_REPOSITORY = 'trading-service'
+    IMAGE_TAG = "${GIT_COMMIT}"
+  }
+
+  options {
+    timestamps()
+    disableConcurrentBuilds()
+    buildDiscarder(logRotator(numToKeepStr: '20'))
+  }
+
+  stages {
+    stage('Checkout') {
+      steps { checkout scm }
+    }
+
+    stage('Build and Unit Test') {
+      steps {
+        dir('trading-service') {
+          sh 'mvn -B clean verify'
+        }
+      }
+      post {
+        always {
+          junit allowEmptyResults: true, testResults: 'trading-service/target/surefire-reports/*.xml'
+        }
+      }
+    }
+
+    stage('SonarQube') {
+      steps {
+        dir('trading-service') {
+          withSonarQubeEnv('SonarQube') {
+            sh 'mvn -B sonar:sonar'
+          }
+        }
+      }
+    }
+
+    stage('Build Image') {
+      steps {
+        sh 'docker build -t ${ECR_REPOSITORY}:${IMAGE_TAG} ./trading-service'
+      }
+    }
+
+    stage('Trivy Scan') {
+      steps {
+        sh 'trivy image --exit-code 1 --severity HIGH,CRITICAL ${ECR_REPOSITORY}:${IMAGE_TAG}'
+      }
+    }
+
+    stage('Push to ECR') {
+      steps {
+        sh '''
+          ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+          REGISTRY=${ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com
+          aws ecr get-login-password --region ${AWS_DEFAULT_REGION} | \
+            docker login --username AWS --password-stdin ${REGISTRY}
+          docker tag ${ECR_REPOSITORY}:${IMAGE_TAG} ${REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}
+          docker push ${REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}
+        '''
+      }
+    }
+  }
+
+  post {
+    always {
+      sh 'docker image prune -f || true'
+    }
+    success { echo 'CI successful. Update the GitOps repository with this immutable image tag.' }
+    failure { echo 'CI failed. Review the failed stage and test reports.' }
+  }
+}
