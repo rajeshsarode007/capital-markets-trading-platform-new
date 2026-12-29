@@ -1,0 +1,86 @@
+target/
+.idea/
+.vscode/
+*.iml
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+
+# Java / Maven
+target/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# OS
+.DS_Store
+
+# Logs
+*.log
+
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+crash.log
+crash.*.log
+
+# Keep Terraform dependency lock file
+# .terraform.lock.hcl should be committed
+
+# Terraform variables and generated files
+*.tfvars
+!*.tfvars.example
+.terraformrc
+terraform.rc
+
+# Java / Maven
+**/target/
+*.class
+
+# Credentials and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+kubeconfig
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Logs
+*.log
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+
+# Java / Maven
+**/target/
+
+# Credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# IDE
+.idea/
+.vscode/
+
