@@ -83,4 +83,20 @@ kubeconfig
 # IDE
 .idea/
 .vscode/
+# Terraform generated files
+**/tfplan
+**/tfplan.*
+**/terraform.tfstate
+**/terraform.tfstate.*
+**/.terraform/
 
+
+# Local backup files and generated packages
+*.backup
+*.deb
+
+# All Terraform generated plan files
+**/tfplan*
+
+# Account-specific Terraform backend configuration
+**/backend.tf

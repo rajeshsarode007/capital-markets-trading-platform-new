@@ -1,8 +1,8 @@
 replicaCount: 2
 
 image:
-  repository: REPLACE_WITH_ACCOUNT.dkr.ecr.ap-south-1.amazonaws.com/trading-service
-  tag: "REPLACE_ME"
+  repository: capital-markets-trading-service
+  tag: "1.0.0"
   pullPolicy: IfNotPresent
 
 service:
@@ -15,8 +15,8 @@ containerPort: 8080
 database:
   host: ""
   port: 5432
-  name: capitalmarkets
-  existingSecret: trading-service-db
+  name: capital_markets
+  existingSecret: capital-markets-db
 
 resources:
   requests:
@@ -31,4 +31,4 @@ podDisruptionBudget:
   minAvailable: 1
 
 serviceMonitor:
-  enabled: false
+  enabled: true

@@ -1,0 +1,34 @@
+replicaCount: 2
+
+image:
+  repository: capital-markets-settlement-service
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8084
+
+containerPort: 8084
+
+database:
+  host: ""
+  port: 5432
+  name: capital_markets
+  existingSecret: capital-markets-db
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+serviceMonitor:
+  enabled: true

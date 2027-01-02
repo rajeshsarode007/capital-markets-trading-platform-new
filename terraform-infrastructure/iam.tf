@@ -63,3 +63,50 @@ resource "aws_iam_role_policy_attachment" "eks_ecr" {
 
   policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly"
 }
+
+
+# IAM role for Jenkins and DevOps EC2
+
+data "aws_iam_policy_document" "devops_ec2_assume_role" {
+  statement {
+    effect = "Allow"
+
+    principals {
+      type        = "Service"
+      identifiers = ["ec2.amazonaws.com"]
+    }
+
+    actions = ["sts:AssumeRole"]
+  }
+}
+
+resource "aws_iam_role" "devops_ec2" {
+  name               = "${var.project_name}-devops-ec2-role"
+  assume_role_policy = data.aws_iam_policy_document.devops_ec2_assume_role.json
+
+  tags = {
+    Name        = "${var.project_name}-devops-ec2-role"
+    Environment = var.environment
+    Project     = var.project_name
+  }
+}
+
+# Allow Jenkins to push and pull container images
+
+resource "aws_iam_role_policy_attachment" "devops_ecr" {
+  role       = aws_iam_role.devops_ec2.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryPowerUser"
+}
+
+# Attach IAM role to EC2
+
+resource "aws_iam_instance_profile" "devops_ec2" {
+  name = "${var.project_name}-devops-ec2-profile"
+  role = aws_iam_role.devops_ec2.name
+
+  tags = {
+    Name        = "${var.project_name}-devops-ec2-profile"
+    Environment = var.environment
+    Project     = var.project_name
+  }
+}
